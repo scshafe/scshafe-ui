@@ -91,6 +91,18 @@ run `pnpm publish` by hand (the read token cannot publish anyway).
    verifies, publishes, installs the version back next to its pinned peers,
    compares the registry integrity with a fresh pack, runs the smokes and
    creates the GitHub Release with the digests.
+5. When Publish succeeds, `.github/workflows/token-snapshot.yml` attaches
+   `sui-tokens.json` to the release: the token registry of `src/tokens.ts`
+   as JSON (schema 1, `tools/token-snapshot.mjs`), the shape scshafe-qt and
+   scshafe-ios commit as `tokens/sui-tokens.json`, so they can compare their
+   snapshot by `registryHash` without Node or a checkout. The same tag always
+   gives the same bytes; an asset already attached is never replaced. Check
+   that the run passed; to attach it to an older release, dispatch the
+   workflow with that tag. This workflow is this repository's own, not part of
+   the release kit.
+
+To regenerate a snapshot by hand: `node tools/token-snapshot.mjs <checkout>`
+(a checkout at the tag; it needs no install or build).
 
 A published version is never deleted, moved or reused; a bad release is
 superseded by the next patch version with a changelog note.

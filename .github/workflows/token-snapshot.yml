@@ -1,0 +1,98 @@
+name: Token snapshot
+
+# Attaches sui-tokens.json, the token registry as JSON (schema 1, tools/token-snapshot.mjs), to a
+# GitHub Release, for the native siblings (request #14). Repository-specific; not part of the
+# scshafe-dev release kit (ci.yml, publish.yml), which it does not change.
+#
+# - After a successful Publish run for a tag push, it attaches the snapshot of that tag.
+# - workflow_dispatch with a tag attaches the snapshot to an existing release (a backfill).
+#
+# The generator always comes from this workflow's own commit (main), the registry from the tag's
+# tree, so an older tag gets the same bytes as if it had been released with the step. An asset
+# that is already there is never replaced: identical bytes pass, different bytes fail.
+on:
+  workflow_run:
+    workflows: [Publish]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (v<x.y.z>) to attach sui-tokens.json to"
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: token-snapshot-${{ github.event.workflow_run.head_branch || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    name: Attach sui-tokens.json
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.workflow_run.head_branch }}
+      TAG_SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Check the tag name
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::not a release tag: $TAG"; exit 1; }
+
+      # actions/checkout v7.0.1: the generator, at this workflow's commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: tool
+          persist-credentials: false
+
+      # actions/checkout v7.0.1: the release's tree.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: release
+          persist-credentials: false
+
+      # actions/setup-node v7.0.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version-file: tool/.node-version
+
+      - name: Generate sui-tokens.json from the tag
+        run: |
+          set -euo pipefail
+          commit="$(git -C release rev-parse HEAD)"
+          if [[ -n "$TAG_SHA" && "$commit" != "$TAG_SHA" ]]; then
+            echo "::error::$TAG is $commit, but Publish ran on $TAG_SHA"
+            exit 1
+          fi
+          version="$(node -p 'require("./release/package.json").version')"
+          [[ "v$version" == "$TAG" ]] || { echo "::error::$TAG has package.json version $version"; exit 1; }
+          node tool/tools/token-snapshot.mjs release --out "$RUNNER_TEMP/sui-tokens.json"
+
+      - name: Attach it to the release (never replace)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/sui-tokens.json"
+          sha256="$(sha256sum "$file" | cut -d' ' -f1)"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx 'sui-tokens.json'; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern sui-tokens.json --output "$RUNNER_TEMP/attached.json"
+            cmp "$RUNNER_TEMP/attached.json" "$file" \
+              || { echo "::error::$TAG already has a different sui-tokens.json; assets are never replaced"; exit 1; }
+            echo "$TAG already has this sui-tokens.json"
+          else
+            gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "$file"
+          fi
+          {
+            echo "### sui-tokens.json for $TAG"
+            echo
+            echo "sha256 \`$sha256\`, $(node -p 'require(process.argv[1]).registryHash' "$file")"
+          } >> "$GITHUB_STEP_SUMMARY"
