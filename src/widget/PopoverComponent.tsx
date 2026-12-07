@@ -15,7 +15,7 @@ export interface PopoverProps {
   offset?: number;
   ariaLabel?: string;
   dataSuiComponent?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Renders a fixed-position floating container at viewport coords once the

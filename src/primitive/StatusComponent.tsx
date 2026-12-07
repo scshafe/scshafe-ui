@@ -1,23 +1,27 @@
 import React from "react";
 import { toneByState } from "../format.js";
 import { iconNameForState } from "../icons/iconByState.js";
+import type { TooltipContent } from "../tooltip.js";
 import { Badge } from "./BadgeComponent.js";
+
+export interface StatusProps {
+  /** The workflow state string (e.g. "active", "blocked", "completed"). */
+  state: string | null | undefined;
+  /** Tooltip text or metadata; none by default (the component metadata shows only in developer
+   * mode, as Badge's fallback). */
+  tooltip?: TooltipContent;
+  /** "auto" (default): the state's glyph from iconByState; a semantic icon name to override; null
+   * for text only. */
+  icon?: string | null;
+}
 
 /**
  * Status primitive. A workflow-state-aware label backed by Badge, with
  * the tone mapped from the state via the shared toneByState table. Use
  * Status when the value is a finite workflow state (run/task/approval/
  * etc.) and Badge directly when the value is free-form categorical.
- *
- * Props:
- *  - state: the workflow state string (e.g. "active", "blocked", "completed")
- *  - tooltip: tooltip text or metadata object; none by default (the component
- *    metadata shows only in developer mode, as Badge's fallback)
- *  - icon: "auto" (default — resolve the state glyph from iconByState), a
- *    semantic icon name to override, or null to render text-only
  */
-/** @param {{ state: any, tooltip?: any, icon?: any }} props */
-export function Status({ state, tooltip = null, icon = "auto" }) {
+export function Status({ state, tooltip = null, icon = "auto" }: StatusProps) {
   const label = String(state ?? "");
   const tone = toneByState.get(label) ?? "blue";
   // L3: the state glyph resolves from iconByState (a registry-free pure map, so the

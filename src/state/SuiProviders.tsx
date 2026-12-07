@@ -1,5 +1,6 @@
 import React from "react";
 import { Provider } from "react-redux";
+import type { Store } from "@reduxjs/toolkit";
 import { IconContext, type IconRenderer } from "../widget/IconContext.js";
 import { RtkPopoverProvider } from "./RtkPopoverProvider.js";
 import { useSuiTheme, type SuiThemePreference } from "../theme.js";
@@ -23,8 +24,9 @@ import { IdentityConfigProvider, type IdentityConfig } from "../identity/Identit
 // ============================================================================
 
 export interface SuiProvidersProps {
-  store: any;
-  children: React.ReactNode;
+  /** The store (createSuiStore), with the Popovers slice. */
+  store: Store;
+  children?: React.ReactNode;
   icons?: IconRenderer;
   devUxEnabled?: boolean;
   /** Pin the light or dark theme on the document root, or follow the system ("system"). */

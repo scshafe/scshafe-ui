@@ -2,6 +2,21 @@ import React from "react";
 import { Title } from "../primitive/TitleComponent.js";
 import { Description } from "../primitive/DescriptionComponent.js";
 import { Tooltip } from "./TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
+
+export interface ReaderProps {
+  /** The heading (a Title). */
+  title?: React.ReactNode;
+  /** 1-6: the heading tag (default 3). */
+  titleLevel?: number;
+  /** Text under the title. */
+  description?: React.ReactNode;
+  /** A node on the right of the header. */
+  actions?: React.ReactNode;
+  /** The body (MarkdownContent, lists, tables, …). */
+  children?: React.ReactNode;
+  tooltip?: TooltipContent;
+}
 
 /**
  * Read-only detail surface. Assembles Title + optional Description +
@@ -18,7 +33,7 @@ import { Tooltip } from "./TooltipComponent.js";
  *  - children: the body content (MarkdownContent, lists, tables, …)
  *  - tooltip: tooltip metadata object or string
  */
-export function Reader({ title = null, titleLevel = 3, description = null, actions = null, children, tooltip = null }) {
+export function Reader({ title = null, titleLevel = 3, description = null, actions = null, children, tooltip = null }: ReaderProps) {
   const defaultTooltip = {
     component: "Reader",
     layer: "widget",

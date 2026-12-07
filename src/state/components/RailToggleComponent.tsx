@@ -3,8 +3,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectSurfaceListCollapsed, surfaceListCollapseToggled } from "../Layout.js";
 import { Tooltip } from "../../widget/TooltipComponent.js";
 import { useIcon } from "../../widget/IconContext.js";
+import type { TooltipContent } from "../../tooltip.js";
 
-export function RailToggle({ surfaceId, title, tooltip }) {
+export interface RailToggleProps {
+  /** The surface whose rail it toggles (Layout slice). */
+  surfaceId: string;
+  /** The rail's title, in the button's label ("Collapse <title> list"). */
+  title: string;
+  /** Defaults to the button's label. */
+  tooltip?: TooltipContent;
+}
+
+export function RailToggle({ surfaceId, title, tooltip }: RailToggleProps) {
   const dispatch = useDispatch();
   const renderIcon = useIcon();
   const collapsed = useSelector(selectSurfaceListCollapsed(surfaceId));

@@ -1,8 +1,40 @@
 import React from "react";
 import { Title } from "../primitive/TitleComponent.js";
 import { Description } from "../primitive/DescriptionComponent.js";
-import { Button } from "../primitive/ButtonComponent.js";
+import { Button, type ButtonVariant } from "../primitive/ButtonComponent.js";
 import { Tooltip } from "./TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
+
+/** Editor's second footer button (Cancel, Reset, …). */
+export interface EditorSecondaryAction {
+  label: React.ReactNode;
+  onClick?: React.MouseEventHandler<HTMLButtonElement>;
+  /** Default "ghost". */
+  variant?: ButtonVariant;
+  disabled?: boolean;
+}
+
+export interface EditorProps {
+  /** The heading. */
+  title?: React.ReactNode;
+  /** 1-6: the heading tag (default 3). */
+  titleLevel?: number;
+  /** Helper text under the title. */
+  description?: React.ReactNode;
+  /** The form rows (typically Label and field pairs). */
+  children?: React.ReactNode;
+  /** Called on submit (the default action is prevented), unless submitDisabled. */
+  onSubmit?: ((event: React.FormEvent<HTMLFormElement>) => void) | null;
+  /** The submit button's text (default "Save"). */
+  submitLabel?: React.ReactNode;
+  /** The submit button's variant (default "primary"). */
+  submitVariant?: ButtonVariant;
+  submitDisabled?: boolean;
+  secondaryAction?: EditorSecondaryAction | null;
+  /** An error shown above the footer (role="alert"). */
+  error?: React.ReactNode;
+  tooltip?: TooltipContent;
+}
 
 /**
  * Mutation form composite. Assembles a Title + optional Description, a
@@ -35,14 +67,14 @@ export function Editor({
   secondaryAction = null,
   error = null,
   tooltip = null
-}) {
+}: EditorProps) {
   const defaultTooltip = {
     component: "Editor",
     layer: "widget",
     description: "Mutation form composite: Title + Description header, Label+Field rows in the body, Button footer.",
     values: { title: title ?? "none", titleLevel, submitDisabled, hasSecondary: Boolean(secondaryAction), hasError: Boolean(error) }
   };
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!onSubmit || submitDisabled) return;
     onSubmit(event);

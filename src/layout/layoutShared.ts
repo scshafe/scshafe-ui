@@ -22,7 +22,7 @@ export type LayoutTag =
 export type DataAttributes = Record<`data-${string}`, string | number | boolean | undefined>;
 
 export interface BaseLayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
   as?: LayoutTag;
   id?: string;
   role?: string;

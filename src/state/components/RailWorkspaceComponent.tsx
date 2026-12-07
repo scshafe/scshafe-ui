@@ -16,7 +16,7 @@ import React from "react";
 // ============================================================================
 
 export interface RailWorkspaceProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
   /** "narrow" (default): column at ≤560px. "mobile": column at ≤880px. */
   stackAt?: "narrow" | "mobile";

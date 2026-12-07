@@ -2,8 +2,41 @@ import React from "react";
 import { Status } from "../primitive/StatusComponent.js";
 import { MarkdownContent } from "../MarkdownContentComponent.js";
 import { Tooltip } from "./TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
 
-export function MessageBubble({ message, tooltip }) {
+/** One section of a message. */
+export interface MessageBubblePart {
+  id: string;
+  /** A small label above the content. */
+  label?: React.ReactNode;
+  /** Render `content` as markdown (MarkdownContent); otherwise as text. */
+  markdown?: boolean;
+  content: string;
+}
+
+export interface MessageBubbleMessage {
+  /** "assistant" (default), "user", or another role: the class sui-message--<role>. */
+  role?: string;
+  title?: React.ReactNode;
+  timeLabel?: React.ReactNode;
+  /** A workflow state shown as a Status. */
+  status?: string | null;
+  statusTooltip?: TooltipContent;
+  /** Marks the final message of a turn. */
+  isFinal?: boolean;
+  /** The avatar text; defaults to the role's first two letters. */
+  avatar?: React.ReactNode;
+  /** The parts group's accessible name; defaults to "<title> content". */
+  ariaLabel?: string;
+  parts?: ReadonlyArray<MessageBubblePart>;
+}
+
+export interface MessageBubbleProps {
+  message: MessageBubbleMessage;
+  tooltip?: TooltipContent;
+}
+
+export function MessageBubble({ message, tooltip }: MessageBubbleProps) {
   const role = message.role ?? "assistant";
   const defaultTooltip = {
     component: "MessageBubble",

@@ -28,7 +28,7 @@ export interface FocusSelectionListProps {
    *  collapse on mobile so its rows render in the phone list view. Opt-in per rail
    *  (the chats master-detail); default off keeps every other focus tab unchanged. */
   expandOnMobile?: boolean;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Generic focus-tab selection rail: a card-style CollapsibleListRail whose
