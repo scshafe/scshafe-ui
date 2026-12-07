@@ -30,7 +30,7 @@ for `//npm.pkg.github.com/`), never in the project. In GitHub Actions use the jo
 package grants your repository read access. Then install an exact version:
 
 ```sh
-pnpm add --save-exact @scshafe/ui@0.9.1 react react-dom
+pnpm add --save-exact @scshafe/ui@0.10.0 react react-dom
 ```
 
 ### Peer dependencies
@@ -206,7 +206,7 @@ its empty shell.
 String helpers that emit the **same** `sui-` classes and `data-sui-component` markers as the
 React components, for apps that render HTML on the server with no React and no client
 JavaScript. Install the package alone (`pnpm add --save-exact --config.auto-install-peers=false
-@scshafe/ui@0.9.1`): the subpath imports nothing but the package's own `format` helpers.
+@scshafe/ui@0.10.0`): the subpath imports nothing but the package's own `format` helpers.
 
 ```js
 import { documentPage, appShell, navTabs, stack, list, listRow, inputField, button, html } from "@scshafe/ui/ssr";
@@ -381,6 +381,11 @@ tag against `main` and the version, runs `verify`, publishes to GitHub Packages,
 published version back next to its pinned peers, compares its integrity, runs the JS, React
 render and TypeScript smokes, and creates the GitHub Release with the digests. Nobody runs
 `pnpm publish` by hand.
+
+Each release from 0.9.0 on also carries `sui-tokens.json`: the token registry as JSON (schema 1,
+with a `registryHash`), the shape the native siblings commit, at
+`https://github.com/scshafe/scshafe-ui/releases/download/v<x.y.z>/sui-tokens.json`. The same
+registry gives the same bytes.
 
 ## License
 

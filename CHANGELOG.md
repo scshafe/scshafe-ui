@@ -5,6 +5,46 @@ All notable changes to `@scshafe/ui` are recorded here. Versions follow
 commit on `main` whose `package.json` version is `<x.y.z>`; published versions
 are never deleted, replaced or reused.
 
+## 0.10.0 — 2026-12-07
+
+TypeScript declarations for every component: the components that were JavaScript ship real props
+types. Rendered markup does not change.
+
+### Changes a host may notice
+
+- TypeScript only. The components below declared their props by inference, so most props were
+  `any` and some (`Editor`'s `title`, `onSubmit`, `error` and `secondaryAction`; `Tab`'s `icon`,
+  `badge` and `onSelect`; `Label`'s `htmlFor`; `Title`'s, `Description`'s and others' `tooltip`)
+  were typed `null`, which refused the documented values. They now have props types, so a value
+  that never worked is a type error: `Tab`'s `id` and `onSelect` take a string, `Editor`'s
+  `secondaryAction` is `{ label, onClick?, variant?, disabled? }`, `ListRow`'s `chips` are
+  strings or `{ value, tooltip? }`, and so on.
+- `children` is optional on the components that required it (`Stack`, `Inline`, `Grid`, `Pane`,
+  `Scroll`, `Card`, `Sheet`, `Popover`, `HoverCard`, `Tooltip`, `ContextMenu`,
+  `FocusSelectionList`, `RailWorkspace`, `RtkPopoverProvider`, `SuiProviders`), so
+  `React.createElement(Stack, props, …children)` typechecks as the JSX form does.
+- `SuiProviders`'s `store` is a Redux `Store` instead of `any`.
+
+### Added
+
+- Props types for `Badge`, `Status`, `Description`, `Label`, `Title`, `Identifier`, `Button`,
+  `IconButton`, `SelectField`, `InputField`, `TextAreaField`, `Copyable`, `MarkdownContent`,
+  `List`, `ListRow`, `Panel`, `PanelHeader`, `Reader`, `Editor`, `Tab`, `EmptyState`,
+  `RecordMeta`, `MessageBubble`, `CollapsibleListRail` and `RailToggle` (`<Name>Props`), and the
+  shapes they take (`EditorSecondaryAction`, `ListEmpty`, `ListRowChip`, `SelectFieldOption`,
+  `RecordMetaEntry`, `MessageBubbleMessage`, `MessageBubblePart`, `ButtonVariant`,
+  `CopyableKind`, `IdentifierKind`, `IdentifierTruncate`).
+- `TooltipContent` (what every `tooltip` prop takes: text, or `ComponentMetadata`), and types for
+  `componentTooltip` and `tooltipText`.
+- `SheetProps` and `SheetHeaderProps` are exported.
+- Each GitHub release carries `sui-tokens.json`, the token registry as JSON (schema 1, with a
+  `registryHash`) for the native siblings; v0.9.0 and v0.9.1 were backfilled.
+
+### Changed
+
+- `src/` holds TypeScript only. `verify` typechecks the component catalog under `strict` against
+  the built declarations, so a documented prop a TypeScript host cannot pass fails the build.
+
 ## 0.9.1 — 2026-11-12
 
 Fixes for defects a review found in component behaviour, and hardening of the server-rendered
