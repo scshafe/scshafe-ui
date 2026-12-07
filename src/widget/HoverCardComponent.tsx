@@ -18,7 +18,7 @@ export interface HoverCardProps {
   ariaLabel?: string;
   className?: string;
   as?: "span" | "div";
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Hover-to-open Popover wrapper. mouseEnter on the wrapper schedules a

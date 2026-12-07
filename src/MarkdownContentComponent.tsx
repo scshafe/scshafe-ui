@@ -1,11 +1,26 @@
 import React from "react";
 import { Tooltip } from "./widget/TooltipComponent.js";
+import type { TooltipContent } from "./tooltip.js";
 
-function markdownText(value) {
+export interface MarkdownContentProps {
+  /** The markdown text; a non-string renders nothing. */
+  value?: string | null;
+  className?: string;
+  tooltip?: TooltipContent;
+}
+
+type MarkdownBlockData =
+  | { type: "code"; language: string; text: string }
+  | { type: "heading"; level: number; text: string }
+  | { type: "list"; ordered: boolean; items: string[] }
+  | { type: "quote"; text: string }
+  | { type: "paragraph"; text: string };
+
+function markdownText(value: unknown): string {
   return typeof value === "string" ? value.replace(/\r\n?/g, "\n") : "";
 }
 
-function safeMarkdownHref(value) {
+function safeMarkdownHref(value: unknown): string | null {
   // Read as a browser reads it: outer spaces and controls trimmed, tabs and newlines dropped.
   const href = typeof value === "string" ? value.replace(/^[\u0000- ]+|[\u0000- ]+$/g, "").replace(/[\t\n\r]/g, "") : "";
   if (!href) return null;
@@ -21,18 +36,18 @@ function safeMarkdownHref(value) {
   }
 }
 
-function earliestToken(text, start) {
+function earliestToken(text: string, start: number): { token: string; index: number } | null {
   const candidates = ["`", "[", "**", "*"].map((token) => ({ token, index: text.indexOf(token, start) })).filter((entry) => entry.index >= 0);
   if (!candidates.length) return null;
-  return candidates.sort((left, right) => left.index - right.index || right.token.length - left.token.length)[0];
+  return candidates.sort((left, right) => left.index - right.index || right.token.length - left.token.length)[0] ?? null;
 }
 
-function renderInline(text, keyPrefix = "inline") {
+function renderInline(text: string, keyPrefix = "inline"): React.ReactNode[] {
   const source = markdownText(text);
-  const nodes = [];
+  const nodes: React.ReactNode[] = [];
   let index = 0;
   let tokenIndex = 0;
-  const pushText = (value) => {
+  const pushText = (value: string | undefined) => {
     if (value) nodes.push(value);
   };
 
@@ -95,20 +110,20 @@ function renderInline(text, keyPrefix = "inline") {
   return nodes;
 }
 
-function renderInlineWithBreaks(text, keyPrefix) {
+function renderInlineWithBreaks(text: string, keyPrefix: string): React.ReactNode[] {
   return markdownText(text).split("\n").flatMap((line, index, lines) => {
     const nodes = renderInline(line, `${keyPrefix}:line:${index}`);
     return index < lines.length - 1 ? [...nodes, <br key={`${keyPrefix}:br:${index}`} />] : nodes;
   });
 }
 
-function parseMarkdownBlocks(value) {
+function parseMarkdownBlocks(value: unknown): MarkdownBlockData[] {
   const lines = markdownText(value).split("\n");
-  const blocks = [];
+  const blocks: MarkdownBlockData[] = [];
   let index = 0;
 
   while (index < lines.length) {
-    const line = lines[index];
+    const line = lines[index] as string;
     const trimmed = line.trim();
     if (!trimmed) {
       index += 1;
@@ -118,10 +133,10 @@ function parseMarkdownBlocks(value) {
     const fenceMatch = trimmed.match(/^```([^`]*)$/);
     if (fenceMatch) {
       const language = fenceMatch[1]?.trim().split(/\s+/)[0] ?? "";
-      const codeLines = [];
+      const codeLines: string[] = [];
       index += 1;
-      while (index < lines.length && !lines[index].trim().startsWith("```")) {
-        codeLines.push(lines[index]);
+      while (index < lines.length && !(lines[index] as string).trim().startsWith("```")) {
+        codeLines.push(lines[index] as string);
         index += 1;
       }
       if (index < lines.length) index += 1;
@@ -131,18 +146,18 @@ function parseMarkdownBlocks(value) {
 
     const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
     if (headingMatch) {
-      blocks.push({ type: "heading", level: headingMatch[1].length, text: headingMatch[2] });
+      blocks.push({ type: "heading", level: (headingMatch[1] as string).length, text: headingMatch[2] as string });
       index += 1;
       continue;
     }
 
     const unorderedMatch = trimmed.match(/^[-*+]\s+(.+)$/);
     if (unorderedMatch) {
-      const items = [];
+      const items: string[] = [];
       while (index < lines.length) {
-        const itemMatch = lines[index].trim().match(/^[-*+]\s+(.+)$/);
+        const itemMatch = (lines[index] as string).trim().match(/^[-*+]\s+(.+)$/);
         if (!itemMatch) break;
-        items.push(itemMatch[1]);
+        items.push(itemMatch[1] as string);
         index += 1;
       }
       blocks.push({ type: "list", ordered: false, items });
@@ -151,11 +166,11 @@ function parseMarkdownBlocks(value) {
 
     const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
     if (orderedMatch) {
-      const items = [];
+      const items: string[] = [];
       while (index < lines.length) {
-        const itemMatch = lines[index].trim().match(/^\d+[.)]\s+(.+)$/);
+        const itemMatch = (lines[index] as string).trim().match(/^\d+[.)]\s+(.+)$/);
         if (!itemMatch) break;
-        items.push(itemMatch[1]);
+        items.push(itemMatch[1] as string);
         index += 1;
       }
       blocks.push({ type: "list", ordered: true, items });
@@ -164,11 +179,11 @@ function parseMarkdownBlocks(value) {
 
     const quoteMatch = trimmed.match(/^>\s?(.*)$/);
     if (quoteMatch) {
-      const quoteLines = [];
+      const quoteLines: string[] = [];
       while (index < lines.length) {
-        const itemMatch = lines[index].trim().match(/^>\s?(.*)$/);
+        const itemMatch = (lines[index] as string).trim().match(/^>\s?(.*)$/);
         if (!itemMatch) break;
-        quoteLines.push(itemMatch[1]);
+        quoteLines.push(itemMatch[1] as string);
         index += 1;
       }
       blocks.push({ type: "quote", text: quoteLines.join("\n") });
@@ -178,7 +193,7 @@ function parseMarkdownBlocks(value) {
     const paragraphLines = [line];
     index += 1;
     while (index < lines.length) {
-      const candidate = lines[index];
+      const candidate = lines[index] as string;
       const candidateTrimmed = candidate.trim();
       if (!candidateTrimmed) break;
       if (/^```/.test(candidateTrimmed) || /^(#{1,6})\s+/.test(candidateTrimmed) || /^[-*+]\s+/.test(candidateTrimmed) || /^\d+[.)]\s+/.test(candidateTrimmed) || /^>\s?/.test(candidateTrimmed)) break;
@@ -191,11 +206,11 @@ function parseMarkdownBlocks(value) {
   return blocks;
 }
 
-function MarkdownBlock({ block, index }) {
+function MarkdownBlock({ block, index }: { block: MarkdownBlockData; index: number }) {
   const keyPrefix = `markdown:block:${index}`;
   if (block.type === "code") return <pre className="sui-markdown-code-block"><code>{block.text}</code></pre>;
   if (block.type === "heading") {
-    const HeadingTag = `h${block.level}`;
+    const HeadingTag = `h${block.level}` as "h1";
     return <HeadingTag>{renderInline(block.text, `${keyPrefix}:heading`)}</HeadingTag>;
   }
   if (block.type === "list") {
@@ -206,8 +221,7 @@ function MarkdownBlock({ block, index }) {
   return <p>{renderInlineWithBreaks(block.text, `${keyPrefix}:paragraph`)}</p>;
 }
 
-/** @param {{ value?: any, className?: string, tooltip?: any }} props */
-export function MarkdownContent({ value, className, tooltip }) {
+export function MarkdownContent({ value, className, tooltip }: MarkdownContentProps) {
   const blocks = parseMarkdownBlocks(value);
   const defaultTooltip = {
     component: "MarkdownContent",

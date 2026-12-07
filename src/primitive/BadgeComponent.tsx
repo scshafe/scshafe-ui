@@ -1,13 +1,31 @@
 import React from "react";
 import { Tooltip } from "../widget/TooltipComponent.js";
 import { useIcon } from "../widget/IconContext.js";
+import type { StatusTone } from "../layout/layoutShared.js";
+import type { TooltipContent } from "../tooltip.js";
 
-const TONE_CLASSES = new Set(["blue", "green", "yellow", "orange", "red", "purple"]);
+const TONE_CLASSES: ReadonlySet<string> = new Set(["blue", "green", "yellow", "orange", "red", "purple"]);
 
-function normalizeTone(tone) {
+function normalizeTone(tone: unknown): StatusTone {
   if (!tone) return "blue";
   const value = String(tone).toLowerCase();
-  return TONE_CLASSES.has(value) ? value : "blue";
+  return TONE_CLASSES.has(value) ? value as StatusTone : "blue";
+}
+
+export interface BadgeProps {
+  /** The text or number shown (as text). */
+  value: string | number | null | undefined;
+  /** A secondary noun after the value ("3 open"); only a non-empty string renders. */
+  label?: string | null;
+  /** blue (default), green, yellow, orange, red or purple; anything else renders blue. */
+  tone?: StatusTone | (string & {}) | null;
+  /** Wrap the value in <strong>; defaults to true when a label shows. */
+  emphasis?: boolean | null;
+  tooltip?: TooltipContent;
+  /** The data-sui-component marker (Status and StatCount render through Badge). */
+  componentName?: string;
+  /** A semantic icon name, rendered through the icon seam before the value. */
+  icon?: string | null;
 }
 
 /**
@@ -22,8 +40,7 @@ function normalizeTone(tone) {
  *  - emphasis: true to wrap the value in <strong> (default true for count, false otherwise)
  *  - tooltip: tooltip metadata object or string
  */
-/** @param {{ value: any, label?: any, tone?: any, emphasis?: any, tooltip?: any, componentName?: string, icon?: any }} props */
-export function Badge({ value, label = null, tone = "blue", emphasis = null, tooltip = null, componentName = "Badge", icon = null }) {
+export function Badge({ value, label = null, tone = "blue", emphasis = null, tooltip = null, componentName = "Badge", icon = null }: BadgeProps) {
   // L3: optional leading glyph via the injected icon seam — no provider renders
   // nothing, so providerless markup (and the bucket-test pins) stay byte-identical.
   const renderIcon = useIcon();

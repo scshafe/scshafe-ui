@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
 
-interface SheetProps {
+export interface SheetProps {
   open: boolean;
   onClose: () => void;
   side?: "right" | "center";
   ariaLabel?: string;
   dataSuiComponent?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Native `<dialog>` wrapper for slide-in editor panels and centered modals.
@@ -45,7 +45,7 @@ export function Sheet({ open, onClose, side = "right", ariaLabel, dataSuiCompone
   );
 }
 
-interface SheetHeaderProps { title: string; description?: string; }
+export interface SheetHeaderProps { title: string; description?: string; }
 
 export function SheetHeader({ title, description }: SheetHeaderProps) {
   return (
@@ -56,10 +56,10 @@ export function SheetHeader({ title, description }: SheetHeaderProps) {
   );
 }
 
-export function SheetBody({ children }: { children: React.ReactNode }) {
+export function SheetBody({ children }: { children?: React.ReactNode }) {
   return <div className="sui-sheet__body">{children}</div>;
 }
 
-export function SheetFooter({ children }: { children: React.ReactNode }) {
+export function SheetFooter({ children }: { children?: React.ReactNode }) {
   return <footer className="sui-sheet__footer">{children}</footer>;
 }

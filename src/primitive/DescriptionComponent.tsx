@@ -1,5 +1,14 @@
 import React from "react";
 import { Tooltip } from "../widget/TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
+
+export interface DescriptionProps {
+  /** The descriptive text. */
+  children?: React.ReactNode;
+  /** "muted" (default) or "default". */
+  tone?: "muted" | "default";
+  tooltip?: TooltipContent;
+}
 
 /**
  * Helper / descriptive text primitive. Pairs with Label above and a field
@@ -11,7 +20,7 @@ import { Tooltip } from "../widget/TooltipComponent.js";
  *  - tone: default | muted (default "muted")
  *  - tooltip: tooltip metadata object or string
  */
-export function Description({ children, tone = "muted", tooltip = null }) {
+export function Description({ children, tone = "muted", tooltip = null }: DescriptionProps) {
   const defaultTooltip = {
     component: "Description",
     layer: "primitive",

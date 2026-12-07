@@ -4,8 +4,9 @@
 // @scshafe/ui.
 export default {
   // Each directory in package.json `files` and what it may contain. src/ ships
-  // the .tsx/.jsx component sources and one .js module beside the .ts ones.
-  payload: { src: "\\.(?:ts|tsx|js|jsx)$", lib: "\\.(?:js|d\\.ts)$" },
+  // the TypeScript sources only (.ts, and .tsx for components; 0.10.0 typed the
+  // last .jsx and .js modules).
+  payload: { src: "\\.(?:ts|tsx)$", lib: "\\.(?:js|d\\.ts)$" },
   // Build output `pnpm run clean` removes; never committed (LIB-03).
   clean: ["lib"],
   // Packages the smokes need beside the peers (exact devDependencies): React

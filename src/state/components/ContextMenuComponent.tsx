@@ -20,7 +20,7 @@ export interface ContextMenuProps {
   payload?: unknown;
   ariaLabel?: string;
   className?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Right-click-to-open Popover wrapper. Anchors the popover at the

@@ -1,5 +1,16 @@
 import React from "react";
 import { Tooltip } from "../widget/TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
+
+export interface LabelProps {
+  /** The id of the form control this label is for. */
+  htmlFor?: string | null;
+  /** The label text. */
+  children?: React.ReactNode;
+  /** Append a visual required marker. */
+  required?: boolean;
+  tooltip?: TooltipContent;
+}
 
 /**
  * Atomic form label. Renders a <label> element with consistent typography
@@ -12,7 +23,7 @@ import { Tooltip } from "../widget/TooltipComponent.js";
  *  - required: when true, append a visual required marker
  *  - tooltip: tooltip metadata object or string
  */
-export function Label({ htmlFor = null, children, required = false, tooltip = null }) {
+export function Label({ htmlFor = null, children, required = false, tooltip = null }: LabelProps) {
   const defaultTooltip = {
     component: "Label",
     layer: "primitive",

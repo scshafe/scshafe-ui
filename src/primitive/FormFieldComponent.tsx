@@ -1,8 +1,80 @@
 import React from "react";
 import { Tooltip } from "../widget/TooltipComponent.js";
+import type { TooltipContent } from "../tooltip.js";
 
-/** @param {{ id?: any, field?: any, label?: any, value?: any, options?: any, disabled?: boolean, tooltip?: any, className?: any, onChange?: any, optionDisabled?: any, optionTitle?: any, emptyLabel?: string, preserveUnknownValue?: boolean, [extra: string]: any }} props */
-export function SelectField({ id, field, label, value, options = [], disabled = false, tooltip, className, onChange, optionDisabled, optionTitle, emptyLabel = "None", preserveUnknownValue = false, ...rest }) {
+export interface SelectFieldOption {
+  value: string;
+  label: React.ReactNode;
+  disabled?: boolean;
+  title?: string;
+}
+
+interface SelectFieldOwnProps {
+  id?: string;
+  /** Marks the label as data-sui-field (for host styling or tests). */
+  field?: string;
+  /** The visible label and the select's accessible name. */
+  label?: string;
+  value?: string | null;
+  options?: ReadonlyArray<SelectFieldOption>;
+  disabled?: boolean;
+  tooltip?: TooltipContent;
+  className?: string;
+  /** Called with the selected option's value. Without it the select is uncontrolled. */
+  onChange?: ((value: string) => void) | null;
+  optionDisabled?: (option: SelectFieldOption) => boolean | undefined;
+  optionTitle?: (option: SelectFieldOption) => string | undefined;
+  /** The single option shown when `options` is empty (default "None"). */
+  emptyLabel?: string;
+  /** Keep a value that is not among the options as an extra option. */
+  preserveUnknownValue?: boolean;
+}
+
+/** SelectField; other props go to the <select>. */
+export interface SelectFieldProps extends SelectFieldOwnProps, Omit<React.SelectHTMLAttributes<HTMLSelectElement>, keyof SelectFieldOwnProps> {}
+
+interface InputFieldOwnProps {
+  id?: string;
+  /** The visible label and the input's accessible name. */
+  label?: string;
+  value?: string | number | null;
+  placeholder?: string;
+  type?: React.HTMLInputTypeAttribute;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: React.HTMLInputAutoCompleteAttribute;
+  disabled?: boolean;
+  /** Read-only also when there is no onChange. */
+  readOnly?: boolean;
+  required?: boolean;
+  tooltip?: TooltipContent;
+  className?: string;
+  /** Called with the input's new value. */
+  onChange?: ((value: string) => void) | null;
+}
+
+/** InputField; other props go to the <input>. */
+export interface InputFieldProps extends InputFieldOwnProps, Omit<React.InputHTMLAttributes<HTMLInputElement>, keyof InputFieldOwnProps> {}
+
+interface TextAreaFieldOwnProps {
+  id?: string;
+  /** The accessible name (the label is visually hidden). */
+  label?: string;
+  value?: string | null;
+  placeholder?: string;
+  rows?: number;
+  disabled?: boolean;
+  /** Read-only also when there is no onChange. */
+  readOnly?: boolean;
+  tooltip?: TooltipContent;
+  className?: string;
+  /** Called with the text area's new value. */
+  onChange?: ((value: string) => void) | null;
+}
+
+/** TextAreaField; other props go to the <textarea>. */
+export interface TextAreaFieldProps extends TextAreaFieldOwnProps, Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, keyof TextAreaFieldOwnProps> {}
+
+export function SelectField({ id, field, label, value, options = [], disabled = false, tooltip, className, onChange, optionDisabled, optionTitle, emptyLabel = "None", preserveUnknownValue = false, ...rest }: SelectFieldProps) {
   const defaultTooltip = {
     component: "SelectField",
     layer: "primitive",
@@ -34,7 +106,7 @@ export function SelectField({ id, field, label, value, options = [], disabled = 
   </Tooltip>;
 }
 
-export function InputField({ id, label, value, placeholder, type = "text", inputMode, autoComplete, disabled = false, readOnly = false, required = false, tooltip, className, onChange, ...rest }) {
+export function InputField({ id, label, value, placeholder, type = "text", inputMode, autoComplete, disabled = false, readOnly = false, required = false, tooltip, className, onChange, ...rest }: InputFieldProps) {
   const defaultTooltip = {
     component: "InputField",
     layer: "primitive",
@@ -66,7 +138,7 @@ export function InputField({ id, label, value, placeholder, type = "text", input
   </Tooltip>;
 }
 
-export function TextAreaField({ id, label, value, placeholder, rows = 3, disabled = false, readOnly = false, tooltip, className, onChange, ...rest }) {
+export function TextAreaField({ id, label, value, placeholder, rows = 3, disabled = false, readOnly = false, tooltip, className, onChange, ...rest }: TextAreaFieldProps) {
   const defaultTooltip = {
     component: "TextAreaField",
     layer: "primitive",

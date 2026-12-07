@@ -20,7 +20,7 @@ import { popoverClosed, popoverClosedIfCurrent, popoverOpened, selectOpenPopover
 // ============================================================================
 
 export interface RtkPopoverProviderProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   devUxEnabled?: boolean;
 }
 

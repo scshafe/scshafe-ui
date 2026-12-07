@@ -32,7 +32,7 @@ export interface CardProps {
   actions?: ReactNode;
   maxHeight?: ClampToken;
   tone?: StatusTone;
-  children: ReactNode;
+  children?: ReactNode;
   as?: CardTag;
   dataSuiComponent?: string;
   data?: DataAttributes;

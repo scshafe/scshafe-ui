@@ -21,7 +21,7 @@ export interface TooltipProps {
   closeDelayMs?: number;
   className?: string;
   as?: "span" | "div";
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 // Hover-triggered tooltip rendered through the shared HoverCard/Popover

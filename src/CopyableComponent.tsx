@@ -1,11 +1,35 @@
 import React from "react";
 import { Tooltip } from "./widget/TooltipComponent.js";
+import type { TooltipContent } from "./tooltip.js";
+
+/** Copyable's visual variants; another string adds the class sui-copyable-<kind>. */
+export type CopyableKind = "name" | "slug" | "id" | "value" | "code" | (string & {});
+
+interface CopyableOwnProps {
+  /** The text written to the clipboard. */
+  value: string | number | null | undefined;
+  /** The visual variant (default "value"). */
+  kind?: CopyableKind;
+  className?: string;
+  /** What is shown; defaults to `value`. */
+  children?: React.ReactNode;
+  /** The tooltip, when `tooltip` is not given. */
+  title?: string;
+  tooltip?: TooltipContent;
+  /** The accessible name; defaults to "Copy <kind> <value>". */
+  ariaLabel?: string;
+  /** Out of the tab order, for a Copyable inside another interactive element. */
+  nested?: boolean;
+}
+
+/** Copyable; other props go to its <span role="button">. */
+export interface CopyableProps extends CopyableOwnProps, Omit<React.HTMLAttributes<HTMLSpanElement>, keyof CopyableOwnProps> {}
 
 // One visually hidden polite live region, made on first use, announces copy results.
-function announce(message) {
+function announce(message: string): void {
   const doc = globalThis.document;
   if (!doc?.body) return;
-  let region = doc.querySelector("[data-sui-live-region='copyable']");
+  let region = doc.querySelector<HTMLElement>("[data-sui-live-region='copyable']");
   const created = !region;
   if (!region) {
     region = doc.createElement("div");
@@ -18,7 +42,8 @@ function announce(message) {
   // A region must exist before its text changes to be announced, and the same text twice in a
   // row is announced again only after a change: clear it, then set it on the next task.
   region.textContent = "";
-  setTimeout(() => { region.textContent = message; }, created ? 100 : 30);
+  const live = region;
+  setTimeout(() => { live.textContent = message; }, created ? 100 : 30);
 }
 
 /**
@@ -47,7 +72,6 @@ function announce(message) {
  * state — keeps the affordance compatible with the "render directly from
  * RTK" rule for everything else.
  */
-/** @param {{ value: any, kind?: string, className?: any, children?: any, title?: any, tooltip?: any, ariaLabel?: any, nested?: boolean }} props */
 export function Copyable({
   value,
   kind = "value",
@@ -63,7 +87,7 @@ export function Copyable({
   // and want the inner copy affordance out of the tab order.
   nested = false,
   ...rest
-}) {
+}: CopyableProps) {
   const display = children ?? value;
   const defaultTooltip = {
     component: "Copyable",
@@ -71,14 +95,14 @@ export function Copyable({
     description: "Inline copy affordance with transient DOM-only feedback.",
     values: { kind, value }
   };
-  const onClick = (event) => {
+  const onClick = (event: React.SyntheticEvent<HTMLSpanElement>) => {
     event.preventDefault();
     event.stopPropagation();
     const text = typeof value === "string" ? value : String(value ?? "");
     if (!text) return;
     // currentTarget is gone once the event has been handled: keep the node for the async result.
     const element = event.currentTarget;
-    const report = (copied) => {
+    const report = (copied: boolean) => {
       const state = copied ? "true" : "false";
       if (element) {
         element.dataset.suiCopied = state;
@@ -95,7 +119,7 @@ export function Copyable({
     }
     clipboard.writeText(text).then(() => report(true), () => report(false));
   };
-  const onKeyDown = (event) => {
+  const onKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       event.stopPropagation();
